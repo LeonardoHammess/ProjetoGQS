@@ -144,8 +144,8 @@ def analisar_pessoa(cadastro):
 
     print(definir_condicao_contato(idade, email))
 
-def main():
-    """Executa o fluxo principal do cadastro de pessoas."""
+def executar():
+    """Executa o menu principal da aplicação."""
     cadastro = CadastroPessoas()
     op = 0
 
@@ -172,4 +172,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    executar()
