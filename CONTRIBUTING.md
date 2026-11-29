@@ -11,6 +11,11 @@
 - src/main.py: interface de console e execução.
 - src/pessoa.py: representação dos dados de uma pessoa.
 - src/cadastro.py: gerenciamento das pessoas cadastradas.
+- src/repositorio_pessoas.py: contrato abstrato de armazenamento.
+- src/repositorio_pessoas_memoria.py: armazenamento em memória.
+- tests/: testes automatizados com PyTest.
+- selenium_tests/: testes de login com Selenium.
+- docs/checklist.md: checklist de inspeção.
 
 ## Padrões de código
 
@@ -35,18 +40,23 @@ Essa decisão deverá ser revisada conforme o sistema evoluir.
 
     python src/main.py
 
-2. Conferir as alterações:
+2. Executar os testes:
+
+    python -m pytest -q
+
+3. Conferir as alterações:
 
     git status
     git diff
 
-3. Executar as análises:
+4. Executar as análises:
 
-    python -m pylint --rcfile=.pylintrc src
+    python -m pylint --rcfile=.pylintrc src tests selenium_tests
     python -m radon cc src -s
+    python -m pre_commit run --all-files
 
-4. Corrigir ou justificar os apontamentos.
-5. Realizar um commit com uma mensagem objetiva.
+5. Corrigir ou justificar os apontamentos.
+6. Realizar um commit com uma mensagem objetiva.
 
 ## Organização dos commits
 
