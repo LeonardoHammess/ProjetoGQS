@@ -1,53 +1,66 @@
 # Contribuindo com o projeto
 
+## Antes de iniciar
+
+- Verificar a branch atual.
+- Verificar o estado do repositório com git status.
+- Trabalhar em uma branch apropriada para a alteração.
+
+## Estrutura do projeto
+
+- src/main.py: interface de console e execução.
+- src/pessoa.py: representação dos dados de uma pessoa.
+- src/cadastro.py: gerenciamento das pessoas cadastradas.
+
 ## Padrões de código
 
-- Utilizar nomes claros e consistentes.
 - Utilizar snake_case para funções e variáveis.
+- Utilizar camelCase para métodos.
 - Utilizar PascalCase para classes.
-- Utilizar indentação de quatro espaços.
+- Utilizar quatro espaços de indentação.
 - Limitar as linhas a 100 caracteres.
+- Manter responsabilidades claras.
 - Evitar duplicação de código.
-- Manter responsabilidades claras nas funções.
-- Tratar entradas inválidas adequadamente.
-- Documentar funções quando suas responsabilidades não forem evidentes.
 - Utilizar codificação UTF-8.
 
 ## Análise estática
 
-Executar o PyLint utilizando a configuração do projeto:
-
-    python -m pylint --rcfile=.pylintrc cadastroGQS.py
-
-Os apontamentos devem ser analisados, corrigidos ou justificados.
-
-As regras de obrigatoriedade de docstrings de módulos e funções estão temporariamente desabilitadas devido à estrutura simples do projeto.
+As regras de obrigatoriedade de docstrings de módulos e funções estão temporariamente desabilitadas no `.pylintrc` devido à estrutura simples do projeto.
 
 Essa decisão deverá ser revisada conforme o sistema evoluir.
 
-## Verificações antes do commit
+## Antes de realizar um commit
 
-1. Executar o programa.
-2. Verificar as funcionalidades existentes.
-3. Executar o PyLint.
+1. Executar o programa:
+
+    python src/main.py
+
+2. Conferir as alterações:
+
+    git status
+    git diff
+
+3. Executar as análises:
+
+    python -m pylint --rcfile=.pylintrc src
+    python -m radon cc src -s
+
 4. Corrigir ou justificar os apontamentos.
-5. Conferir as alterações antes do commit.
+5. Realizar um commit com uma mensagem objetiva.
 
 ## Organização dos commits
 
-Os commits devem ser pequenos, objetivos e descritivos.
-
-Utilizar os seguintes prefixos:
-
-- feat: implementação de funcionalidades.
+- feat: novas funcionalidades.
 - fix: correção de erros.
-- refactor: melhorias internas sem alterar o comportamento.
-- chore: configurações e manutenção do projeto.
+- refactor: melhorias internas.
+- chore: configurações e manutenção.
 - docs: alterações na documentação.
 - test: criação ou alteração de testes.
 
-## Ferramentas
+## Convenções
 
-- Python
-- PyLint
-- Git
+- Cada commit deve representar uma alteração verificável.
+- Não incluir dados reais de pessoas no repositório.
+- Registrar decisões relevantes no histórico Git.
+- Não versionar arquivos gerados automaticamente pelo Python.
+- Preservar o comportamento existente durante refatorações.
