@@ -1,76 +1,86 @@
-# Contribuindo com o projeto
+# Como contribuir
 
-## Antes de iniciar
+## Verificar o estado do repositório
 
-- Verificar a branch atual.
-- Verificar o estado do repositório com git status.
-- Trabalhar em uma branch apropriada para a alteração.
+Antes de começar, confira a branch atual, as alterações locais e os commits recentes:
 
-## Estrutura do projeto
+```powershell
+git status
+git branch
+git log --oneline -5
+```
 
-- src/main.py: interface de console e execução.
-- src/pessoa.py: representação dos dados de uma pessoa.
-- src/cadastro.py: gerenciamento das pessoas cadastradas.
-- src/repositorio_pessoas.py: contrato abstrato de armazenamento.
-- src/repositorio_pessoas_memoria.py: armazenamento em memória.
-- tests/: testes automatizados com PyTest.
-- selenium_tests/: testes de login com Selenium.
-- docs/checklist.md: checklist de inspeção.
+## Branch, commits e hooks do pre-commit
 
-## Padrões de código
+Crie uma branch apropriada para a mudança:
 
-- Utilizar snake_case para funções e variáveis.
-- Utilizar camelCase para métodos.
-- Utilizar PascalCase para classes.
-- Utilizar quatro espaços de indentação.
-- Limitar as linhas a 100 caracteres.
-- Manter responsabilidades claras.
-- Evitar duplicação de código.
-- Utilizar codificação UTF-8.
+```powershell
+git switch -c feature/nome-da-mudanca
+```
 
-## Análise estática
+Use nomes que indiquem o tipo e o assunto da mudança. Siga os padrões de código do projeto e as
+regras de `.pylintrc`:
 
-As regras de obrigatoriedade de docstrings de módulos e funções estão temporariamente desabilitadas no `.pylintrc` devido à estrutura simples do projeto.
+- Use `snake_case` para funções e variáveis, `camelCase` para métodos e `PascalCase` para classes.
+- Use quatro espaços para indentação e limite as linhas a 100 caracteres.
+- Mantenha responsabilidades claras, evite duplicação e use codificação UTF-8.
+- As regras do Pylint para docstrings de módulos e funções estão temporariamente desabilitadas no
+  `.pylintrc` devido à estrutura atual do projeto; essa decisão deve ser revisada conforme o
+  sistema evoluir.
 
-Essa decisão deverá ser revisada conforme o sistema evoluir.
+Use mensagens de commit com prefixo que descreva a alteração:
 
-## Antes de realizar um commit
+- `feat`: novas funcionalidades.
+- `fix`: correções.
+- `refactor`: refatorações.
+- `chore`: configurações e manutenção.
+- `docs`: documentação.
+- `test`: testes.
 
-1. Executar o programa:
+Os hooks instalados com `python -m pre_commit install` executam as verificações configuradas no
+repositório antes dos commits. Corrija eventuais falhas e rode novamente as verificações antes de
+concluir o commit; não ignore os hooks para contornar uma falha.
 
-    python src/main.py
+Cada commit deve representar uma alteração verificável. Não inclua dados reais de pessoas nem
+arquivos gerados automaticamente pelo Python no repositório. Registre decisões relevantes no
+histórico e preserve o comportamento existente durante refatorações.
 
-2. Executar os testes:
+## Testes e Pylint
 
-    python -m pytest -q
+Execute os testes automatizados e a análise estática a partir da raiz:
 
-3. Conferir as alterações:
+```powershell
+python -m pytest -v
+python -m pylint --rcfile=.pylintrc src
+```
 
-    git status
-    git diff
+O Pytest verifica os testes em `tests/`. O Pylint aponta problemas estáticos de estilo e código em
+`src/`, conforme `.pylintrc`. Para ambiente, Docker, MySQL e comandos adicionais de qualidade,
+consulte o [README.md](README.md).
 
-4. Executar as análises:
+## Publicar a branch e abrir o Pull Request
 
-    python -m pylint --rcfile=.pylintrc src tests selenium_tests
-    python -m radon cc src -s
-    python -m pre_commit run --all-files
+Revise o que será enviado, prepare somente os arquivos pertinentes, crie o commit e publique a
+branch:
 
-5. Corrigir ou justificar os apontamentos.
-6. Realizar um commit com uma mensagem objetiva.
+```powershell
+git status
+git diff
+git add <arquivos-pertinentes>
+git diff --cached
+git commit -m "tipo: descricao"
+git push -u origin feature/nome-da-mudanca
+```
 
-## Organização dos commits
+No GitHub, abra um Pull Request da branch publicada para `main`. Descreva o objetivo e o escopo da
+mudança, registre as verificações realizadas e inclua informações que ajudem a revisão.
 
-- feat: novas funcionalidades.
-- fix: correção de erros.
-- refactor: melhorias internas.
-- chore: configurações e manutenção.
-- docs: alterações na documentação.
-- test: criação ou alteração de testes.
+## Revisar e integrar à branch principal
 
-## Convenções
+Revise o Pull Request verificando se a implementação corresponde ao objetivo, se os testes e as
+verificações de qualidade passaram e se a documentação relacionada está atualizada. Responda aos
+comentários e faça os ajustes necessários. Após a aprovação e a conclusão das verificações exigidas
+pelo projeto, integre o Pull Request à branch `main` pelo GitHub.
 
-- Cada commit deve representar uma alteração verificável.
-- Não incluir dados reais de pessoas no repositório.
-- Registrar decisões relevantes no histórico Git.
-- Não versionar arquivos gerados automaticamente pelo Python.
-- Preservar o comportamento existente durante refatorações.
+Consulte o [README.md](README.md) para as instruções de ambiente Python, execução, Docker e MySQL,
+evitando duplicar esses procedimentos neste documento.
