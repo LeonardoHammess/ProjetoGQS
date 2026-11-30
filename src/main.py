@@ -1,6 +1,15 @@
 """Sistema de cadastro, consulta, alteração e análise de pessoas."""
 
 from cadastro import CadastroPessoas
+from repositorio_pessoas_memoria import RepositorioPessoasMemoria
+from repositorio_pessoas_mysql import RepositorioPessoasMySQL
+
+USAR_MYSQL = True
+
+def criar_repositorio():
+    if USAR_MYSQL:
+        return RepositorioPessoasMySQL.aPartirDoAmbiente()
+    return RepositorioPessoasMemoria()
 
 # Sistema de Cadastro de Pessoas - versao 2
 # novos requisitos: menu, consulta, alteracao e listagem
@@ -50,20 +59,26 @@ def consultar_pessoa(cadastro):
         exibir_pessoa(pessoa)
 
 def alterar_pessoa(cadastro):
-    """Localiza uma pessoa e atualiza seus dados."""
+    """Altera os dados de uma pessoa."""
     procurado = input("Nome para alterar: ")
     pessoa = cadastro.buscarPorNome(procurado)
     if pessoa is None:
         print("Nao encontrado")
+        return
+    novo_nome = input("Novo nome: ")
+    nova_idade = int(input("Nova idade: "))
+    novo_email = input("Novo e-mail: ")
+    pessoa_alterada = cadastro.alterar(
+        procurado,
+        novo_nome,
+        nova_idade,
+        novo_email
+    )
+    if pessoa_alterada is None:
+        print("Nao foi possivel alterar a pessoa")
     else:
-        novo_nome = input("Novo nome: ")
-        nova_idade = int(input("Nova idade: "))
-        novo_email = input("Novo e-mail: ")
-        pessoa = cadastro.alterar(
-            procurado, novo_nome, nova_idade, novo_email
-        )
         print("Pessoa alterada!")
-        exibir_pessoa(pessoa)
+        exibir_pessoa(pessoa_alterada)
 
 def listar_pessoas(cadastro):
     """Exibe as pessoas cadastradas e o total de registros."""
@@ -146,7 +161,7 @@ def analisar_pessoa(cadastro):
 
 def executar():
     """Executa o menu principal da aplicação."""
-    cadastro = CadastroPessoas()
+    cadastro = CadastroPessoas(criar_repositorio())
     op = 0
 
     while op != 6:
