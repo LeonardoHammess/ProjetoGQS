@@ -1,8 +1,18 @@
-# Como contribuir
+# Guia de contribuição
 
-## Verificar o estado do repositório
+Este guia descreve o fluxo para contribuir com o Cadastro de Pessoas sem alterar seus
+comportamentos ou padrões de forma acidental. Os requisitos de execução, configuração do MySQL e
+comandos detalhados estão no [README.md](README.md).
 
-Antes de começar, confira a branch atual, as alterações locais e os commits recentes:
+## Preparar o ambiente
+
+Use Python, instale as dependências do projeto, ative o ambiente virtual e instale os hooks do
+pre-commit conforme a seção **Ambiente Python** do README. A instalação de RADON é separada e
+descrita na seção **Testes e ferramentas de qualidade**.
+
+## Verificar o repositório
+
+Antes de começar, confira a branch, as alterações locais e os commits recentes:
 
 ```powershell
 git status
@@ -10,77 +20,89 @@ git branch
 git log --oneline -5
 ```
 
-## Branch, commits e hooks do pre-commit
+Preserve alterações preexistentes de outros trabalhos. Antes de preparar arquivos, verifique o
+diff e inclua somente o que pertence à contribuição.
 
-Crie uma branch apropriada para a mudança:
+## Padrões de código
+
+- Mantenha responsabilidades claras e prefira mudanças pequenas e verificáveis.
+- Siga a configuração existente em `.pylintrc`; não desative regras para contornar falhas.
+- Use UTF-8, indentação de quatro espaços e limite de 100 caracteres por linha.
+- Use `PascalCase` para classes, `snake_case` para funções e variáveis, e `camelCase` para métodos,
+  conforme a configuração atual do Pylint e os padrões já usados no projeto.
+- Preserve os nomes e contratos públicos existentes quando uma alteração não exigir sua mudança.
+- Atualize a documentação relacionada quando o comportamento ou o procedimento documentado mudar.
+
+## Verificações locais
+
+Execute os testes automatizados e as verificações a partir da raiz do repositório:
 
 ```powershell
-git switch -c feature/nome-da-mudanca
+python -B -m pytest -v
+python -m pylint --rcfile=.pylintrc src
+python -m radon cc src -s -a
+python -m pre_commit run --all-files
 ```
 
-Use nomes que indiquem o tipo e o assunto da mudança. Siga os padrões de código do projeto e as
-regras de `.pylintrc`:
+Use um banco de testes isolado para os testes MySQL opcionais; consulte no README as variáveis
+`TESTE_DB_*` e os cuidados para não executar testes de escrita em dados de produção. RADON precisa
+ser instalado separadamente. Os hooks configurados no pre-commit executam Pylint e Pytest.
 
-- Use `snake_case` para funções e variáveis, `camelCase` para métodos e `PascalCase` para classes.
-- Use quatro espaços para indentação e limite as linhas a 100 caracteres.
-- Mantenha responsabilidades claras, evite duplicação e use codificação UTF-8.
-- As regras do Pylint para docstrings de módulos e funções estão temporariamente desabilitadas no
-  `.pylintrc` devido à estrutura atual do projeto; essa decisão deve ser revisada conforme o
-  sistema evoluir.
+Instale os hooks uma vez no clone local:
 
-Use mensagens de commit com prefixo que descreva a alteração:
+```powershell
+python -m pre_commit install
+```
 
-- `feat`: novas funcionalidades.
-- `fix`: correções.
-- `refactor`: refatorações.
-- `chore`: configurações e manutenção.
+Corrija falhas e execute novamente as verificações antes de abrir o Pull Request. Não ignore hooks
+para contornar erros.
+
+## Branches e commits
+
+Crie uma branch a partir da branch principal atualizada, usando um nome curto que indique o escopo:
+
+```powershell
+git switch main
+git pull --ff-only
+git switch -c docs/atualiza-instrucoes
+```
+
+Use mensagens de commit com um dos prefixos abaixo, seguido de uma descrição objetiva:
+
+- `feat`: nova funcionalidade.
+- `fix`: correção.
+- `refactor`: refatoração sem mudança intencional de comportamento.
+- `chore`: manutenção ou configuração.
 - `docs`: documentação.
 - `test`: testes.
 
-Os hooks instalados com `python -m pre_commit install` executam as verificações configuradas no
-repositório antes dos commits. Corrija eventuais falhas e rode novamente as verificações antes de
-concluir o commit; não ignore os hooks para contornar uma falha.
+Exemplo: `docs: atualiza instrucoes de execucao`.
 
-Cada commit deve representar uma alteração verificável. Não inclua dados reais de pessoas nem
-arquivos gerados automaticamente pelo Python no repositório. Registre decisões relevantes no
-histórico e preserve o comportamento existente durante refatorações.
+## Publicar e abrir um Pull Request
 
-## Testes e Pylint
-
-Execute os testes automatizados e a análise estática a partir da raiz:
-
-```powershell
-python -m pytest -v
-python -m pylint --rcfile=.pylintrc src
-```
-
-O Pytest verifica os testes em `tests/`. O Pylint aponta problemas estáticos de estilo e código em
-`src/`, conforme `.pylintrc`. Para ambiente, Docker, MySQL e comandos adicionais de qualidade,
-consulte o [README.md](README.md).
-
-## Publicar a branch e abrir o Pull Request
-
-Revise o que será enviado, prepare somente os arquivos pertinentes, crie o commit e publique a
-branch:
+Revise o estado e o diff, prepare apenas os arquivos pertinentes e publique a branch:
 
 ```powershell
 git status
 git diff
 git add <arquivos-pertinentes>
 git diff --cached
-git commit -m "tipo: descricao"
-git push -u origin feature/nome-da-mudanca
+git commit -m "docs: descricao objetiva"
+git push -u origin docs/atualiza-instrucoes
 ```
 
-No GitHub, abra um Pull Request da branch publicada para `main`. Descreva o objetivo e o escopo da
-mudança, registre as verificações realizadas e inclua informações que ajudem a revisão.
+No GitHub, abra um Pull Request da branch de trabalho para `main`. Descreva o objetivo, as
+alterações e as verificações executadas; informe limitações ou testes que não puderam ser
+realizados. Não inclua credenciais, dados pessoais reais ou outros segredos na descrição, nos
+commits ou nos arquivos.
 
-## Revisar e integrar à branch principal
+## Revisão e integração
 
-Revise o Pull Request verificando se a implementação corresponde ao objetivo, se os testes e as
-verificações de qualidade passaram e se a documentação relacionada está atualizada. Responda aos
-comentários e faça os ajustes necessários. Após a aprovação e a conclusão das verificações exigidas
-pelo projeto, integre o Pull Request à branch `main` pelo GitHub.
+Revise se a mudança atende ao objetivo, preserva os contratos e comportamentos existentes, mantém
+a documentação relacionada atualizada e passa pelos testes e ferramentas configurados. Atenda aos
+comentários de revisão e solicite nova revisão após ajustes relevantes.
 
-Consulte o [README.md](README.md) para as instruções de ambiente Python, execução, Docker e MySQL,
-evitando duplicar esses procedimentos neste documento.
+Antes da integração, são obrigatórios: revisão e aprovação conforme as regras do repositório,
+verificações automatizadas aprovadas e diff final revisado. Integre o Pull Request à `main` pelo
+GitHub somente depois de cumprir esses requisitos. Não faça merge local de alterações ainda não
+revisadas.

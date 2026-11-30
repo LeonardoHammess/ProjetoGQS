@@ -1,16 +1,29 @@
 # Cadastro de Pessoas
 
-## Objetivo e organização dos arquivos
+Projeto acadêmico da disciplina de **Gestão da Qualidade de Software (GQS)**. A aplicação de
+console permite gerenciar cadastros de pessoas e demonstra práticas de orientação a objetos,
+separação de responsabilidades, testes automatizados, análise estática e persistência.
 
-Projeto acadêmico da disciplina de Gestão da Qualidade de Software, desenvolvido para exercitar
-refatoração incremental, orientação a objetos, testes automatizados, análise estática e verificações
-automatizadas antes dos commits.
+## Funcionalidades
 
-A aplicação de console permite cadastrar, consultar, alterar, listar e analisar pessoas. A análise
-apresenta a faixa etária e informações sobre o e-mail e a condição de contato. Atualmente, os dados
-ficam em memória e não são preservados entre execuções.
+- Cadastrar pessoas com nome, idade e e-mail.
+- Consultar, alterar e listar cadastros.
+- Analisar faixa etária, situação e provedor do e-mail e condição de contato.
+- Persistir registros em memória ou em uma tabela MySQL, por meio de implementações distintas
+  do mesmo contrato de repositório.
 
-Estrutura atual do repositório:
+## Tecnologias e requisitos
+
+- Python 3.10 ou superior e `pip`.
+- MySQL Connector/Python para a persistência MySQL.
+- Docker com o plugin Docker Compose v2 para iniciar os serviços MySQL declarados em
+  `infra/compose.yaml`.
+- Pytest, Pylint e pre-commit, instalados por `requirements.txt`.
+- RADON para análise de complexidade; não está listado em `requirements.txt` e deve ser
+  instalado separadamente.
+- Google Chrome para executar os scripts Selenium opcionais em `selenium_tests/`.
+
+## Estrutura do repositório
 
 ```text
 ProjetoGQS/
@@ -27,33 +40,44 @@ ProjetoGQS/
 │   ├── main.py
 │   ├── pessoa.py
 │   ├── repositorio_pessoas.py
-│   └── repositorio_pessoas_memoria.py
+│   ├── repositorio_pessoas_memoria.py
+│   └── repositorio_pessoas_mysql.py
 ├── tests/
 │   ├── test_cadastro.py
-│   └── test_pessoa.py
+│   ├── test_pessoa.py
+│   └── test_repositorio_mysql.py
 ├── .gitignore
 ├── .pre-commit-config.yaml
 ├── .pylintrc
 ├── CONTRIBUTING.md
 ├── pytest.ini
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
-Responsabilidades principais:
+O repositório também contém arquivos `.pyc` preexistentes e versionados em `src/__pycache__/`.
+São artefatos gerados, não código-fonte; permanecem preservados e não são removidos por esta
+revisão. O `.gitignore` impede que novos arquivos desse tipo sejam adicionados sem afetar os já
+versionados.
 
-- `Pessoa` representa uma pessoa e disponibiliza operações para consultar e alterar seus dados.
-- `CadastroPessoas` coordena as operações de cadastro e consulta usando um repositório.
-- `RepositorioPessoas` define o contrato abstrato de armazenamento.
-- `RepositorioPessoasMemoria` implementa esse contrato armazenando os registros em uma lista em
-  memória.
+## Arquitetura e persistência
 
-O checklist de inspeção está em [docs/checklist.md](docs/checklist.md).
+- `Pessoa` representa os dados de uma pessoa.
+- `CadastroPessoas` coordena as operações e delega o armazenamento ao repositório recebido.
+- `RepositorioPessoas` é o contrato abstrato comum: cadastrar, buscar, listar e alterar.
+- `RepositorioPessoasMemoria` implementa o contrato usando uma lista; os dados duram somente
+  enquanto o processo estiver em execução.
+- `RepositorioPessoasMySQL` implementa o mesmo contrato para a tabela `pessoa` no MySQL. Usa
+  consultas parametrizadas e abre conexões para executar as operações.
 
-## Requisitos e ambiente Python
+O ponto de entrada `src/main.py` define atualmente `USAR_MYSQL = True` e seleciona o repositório
+por essa constante: a execução padrão usa MySQL, sem opção de seleção no menu nem variável de
+ambiente para trocar o tipo de persistência. A implementação em memória continua disponível e é
+usada por `CadastroPessoas` quando nenhum repositório é fornecido.
 
-É necessário ter Python e pip instalados. Os pacotes da aplicação, testes e hooks estão declarados
-em `requirements.txt`. No Windows PowerShell, execute na raiz do projeto:
+## Ambiente Python
+
+Execute na raiz do repositório, em Windows PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -62,99 +86,129 @@ python -m pip install -r requirements.txt
 python -m pre_commit install
 ```
 
-O comando de ativação acima é para PowerShell. Para executar os scripts Selenium, também é
-necessário ter o Google Chrome instalado.
+Se a política de execução do PowerShell impedir a ativação, consulte a política configurada no
+ambiente antes de alterá-la. Os testes unitários não precisam do Docker nem de um servidor MySQL.
 
-## Docker, contêineres e replicação
+## MySQL e Docker Compose
 
-A infraestrutura em `infra/compose.yaml` declara o projeto Docker Compose
-`projetogqs-aula11`, com dois serviços usando MySQL 8.4.13:
+O arquivo `infra/compose.yaml` declara dois serviços MySQL 8.4.13:
 
-- `principal`, acessível na porta local 3307.
-- `replica`, acessível na porta local 3308.
+- `principal`, publicado em `127.0.0.1:3307`.
+- `replica`, publicado em `127.0.0.1:3308`.
 
-Cada serviço usa seu próprio volume nomeado e persistente (`principal-data` e `replica-data`).
-Ambos estão configurados para replicação baseada em GTID. A configuração de replicação do
-MySQL, porém, não é concluída automaticamente ao iniciar os contêineres em uma instalação nova.
-Siga os procedimentos do laboratório da Aula 11 para configurar a replicação; este README não
-reproduz o laboratório integralmente.
+Cada serviço usa seu próprio volume nomeado (`principal-data` e `replica-data`). O Compose
+fornece parâmetros de servidor compatíveis com replicação GTID, mas **iniciar os contêineres
+não configura automaticamente a replicação em uma instalação nova**. A relação entre os
+servidores deve ser configurada seguindo o procedimento do laboratório antes de considerar a
+réplica operacional.
 
-Na raiz do repositório, inicie e consulte os serviços:
+Inicie e verifique os serviços a partir da raiz:
 
 ```powershell
-cd infra
-docker compose up -d
-docker compose ps
-docker compose exec principal mysql -u root -p
-docker compose exec replica mysql -u root -p
+docker compose -f .\infra\compose.yaml up -d
+docker compose -f .\infra\compose.yaml ps
+docker compose -f .\infra\compose.yaml exec principal mysql -uroot -p
 ```
 
-O comando `docker compose up -d` inicia os serviços. A senha fixa definida no Compose é
-exclusivamente didática e não deve ser usada em produção. O comando `-p` solicita a senha no
-terminal.
+O comando do cliente MySQL solicita a senha no terminal. O Compose contém uma credencial fixa de
+laboratório para o usuário root; ela não é reproduzida nesta documentação. Não reutilize essa
+configuração em produção nem publique credenciais reais. Os volumes persistem os dados entre
+reinicializações; não use `down -v` se quiser preservá-los.
 
-Para verificar a replicação, conecte-se ao servidor réplica, depois de concluir a configuração da
-Aula 11, e execute no cliente MySQL:
+O Compose não cria o banco nem a tabela que a aplicação espera. Conectado ao serviço `principal`,
+prepare o esquema compatível com as consultas do repositório:
 
 ```sql
-SHOW REPLICA STATUS\G
+CREATE DATABASE IF NOT EXISTS cadastro;
+USE cadastro;
+CREATE TABLE IF NOT EXISTS pessoa (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    idade INT NOT NULL,
+    email VARCHAR(200) NOT NULL UNIQUE
+);
 ```
 
-## Tabela pessoa e variáveis de ambiente
+Para encerrar os serviços sem remover os volumes:
 
-O esquema usado na Aula 11 contém o banco `cadastro` e a tabela `pessoa`:
+```powershell
+docker compose -f .\infra\compose.yaml down
+```
 
-| Coluna | Tipo e restrições |
+### Variáveis de ambiente do MySQL
+
+`RepositorioPessoasMySQL.aPartirDoAmbiente()` lê as variáveis abaixo. `DB_PORT`, `DB_USER` e
+`DB_PASSWORD` são necessárias; `DB_HOST` assume `localhost` e `DB_NAME` assume `cadastro` quando
+não definidas.
+
+| Variável | Uso |
 | --- | --- |
-| `id` | `INT`, `AUTO_INCREMENT`, `PRIMARY KEY` |
-| `nome` | `VARCHAR(100)`, `NOT NULL` |
-| `idade` | `INT`, `NOT NULL` |
-| `email` | `VARCHAR(200)`, `NOT NULL`, `UNIQUE` |
+| `DB_HOST` | Host do servidor MySQL |
+| `DB_PORT` | Porta do servidor |
+| `DB_USER` | Usuário do banco |
+| `DB_PASSWORD` | Senha do usuário |
+| `DB_NAME` | Banco da aplicação |
 
-O Compose inicia os servidores MySQL, mas não cria automaticamente esse banco ou essa tabela.
-Consulte os procedimentos da Aula 11 para preparar o esquema.
-
-As variáveis abaixo estão previstas para uma futura integração da aplicação com MySQL:
-
-- `DB_HOST`: endereço do servidor.
-- `DB_PORT`: porta do servidor.
-- `DB_USER`: usuário do banco.
-- `DB_PASSWORD`: senha do usuário.
-- `DB_NAME`: nome do banco, `cadastro`.
-
-Elas ainda não são consumidas pela aplicação atual. Não coloque senhas reais no repositório nem
-versione arquivos `.env`.
-
-## Executar e escolher a persistência
-
-Na raiz do projeto, execute:
+Para uma execução local contra o serviço principal, configure-as na sessão atual do PowerShell.
+Substitua os marcadores por valores locais; não grave senhas reais no histórico, no repositório
+ou em arquivos versionados:
 
 ```powershell
-python src/main.py
+$env:DB_HOST = "127.0.0.1"
+$env:DB_PORT = "3307"
+$env:DB_USER = "<usuario-local>"
+$env:DB_PASSWORD = "<senha-local>"
+$env:DB_NAME = "cadastro"
 ```
 
-Atualmente, `CadastroPessoas` utiliza `RepositorioPessoasMemoria`; os dados existem apenas durante
-a execução do programa. A opção de persistência MySQL será implementada nas próximas etapas e
-ainda não está disponível na aplicação.
+O serviço `replica` está disponível na porta `3308`, mas a aplicação não distribui leituras e
+escritas entre os dois servidores. Só aponte a aplicação para a réplica se a replicação tiver
+sido configurada e se essa utilização for intencional.
 
-## Testes e qualidade de software
+## Executar o sistema
 
-Execute os comandos na raiz do repositório:
+Com o MySQL, o esquema e as variáveis configurados, execute na raiz:
 
 ```powershell
-python -m pytest -v
+python .\src\main.py
+```
+
+O menu oferece cadastro, consulta, alteração, listagem, análise e saída. No estado atual, a
+aplicação seleciona o MySQL por padrão. O backend em memória não é selecionável pela interface;
+a constante `USAR_MYSQL` em `src/main.py` determina qual repositório o ponto de entrada cria.
+
+## Testes e ferramentas de qualidade
+
+Execute os testes automatizados na raiz:
+
+```powershell
+python -B -m pytest -v
+```
+
+Os testes MySQL em `tests/test_repositorio_mysql.py` são ignorados quando `TESTE_DB_NAME` não está
+definida. Para executá-los, configure também `TESTE_DB_HOST`, `TESTE_DB_PORT`, `TESTE_DB_USER` e
+`TESTE_DB_PASSWORD`, e use um banco de testes isolado cujo nome não seja `cadastro`. Esses testes
+precisam de uma tabela `pessoa` compatível e gravam dados; não os aponte para produção.
+
+Verificações de qualidade:
+
+```powershell
 python -m pylint --rcfile=.pylintrc src
 python -m radon cc src -s -a
 python -m pre_commit run --all-files
 ```
 
-- **Pytest** executa os testes automatizados em `tests/`; requer os pacotes instalados de
-  `requirements.txt`.
-- **Pylint** analisa estaticamente o código em `src/` conforme `.pylintrc`; o pacote está em
-  `requirements.txt`.
-- **Radon** calcula a complexidade ciclomática do código. Não está em `requirements.txt` e deve ser
-  instalado separadamente no ambiente, por exemplo com `python -m pip install radon`.
-- **pre-commit** executa os hooks configurados para o repositório — atualmente Pylint e Pytest.
-  Requer os pacotes de `requirements.txt` e a instalação dos hooks feita na seção de ambiente.
+- **Pylint** analisa `src/` conforme `.pylintrc`.
+- **RADON** calcula a complexidade ciclomática; instale-o separadamente no ambiente com
+  `python -m pip install radon`.
+- **pre-commit** executa os hooks locais configurados: Pylint nos arquivos Python e Pytest.
+  `python -m pre_commit install` configura a execução dos hooks antes de commits.
+- **Selenium** tem scripts manuais de teste de login, independentes da suíte Pytest:
+  `python .\selenium_tests\selenium_login_valido.py` e
+  `python .\selenium_tests\selenium_login_invalido.py`. Requer Google Chrome e acesso ao site
+  externo usado por esses testes.
 
-Os scripts em `selenium_tests/` são testes de login com Selenium WebDriver e Google Chrome.
+O desenvolvimento incorpora separação de responsabilidades, um contrato comum para persistência,
+testes automatizados, análise estática e verificações pré-commit. Consulte
+[CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo de contribuição e [docs/checklist.md](docs/checklist.md)
+para o checklist de inspeção.

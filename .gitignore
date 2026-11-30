@@ -1,5 +1,36 @@
 # Arquivos gerados pelo Python
 .venv/
+venv/
+env/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Caches e resultados de ferramentas
+.pylint.d/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.bak
+*~
+
+# Configurações e credenciais locais
+.env
+.env.*
+*.local
+credentials/
+secrets/
+*.pem
+*.key
+
+# Configurações particulares de IDE
+.idea/
+.vscode/
